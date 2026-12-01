@@ -1,5 +1,6 @@
 import { Menu, Native, Popover, type NativeProps } from '@lib/components';
 import { composeHandlers } from '@lib/utils';
+import { useMergedRef } from '../../hooks/use-merged-ref';
 import {
   DROPDOWN_MENU_NAME,
   useDropdownMenuContext,
@@ -14,6 +15,7 @@ type DropdownMenuContentProps = NativeProps<'div'> & {
 
 export const DropdownMenuContent = (inProps: DropdownMenuContentProps) => {
   const {
+    ref,
     align = 'start',
     loopFocus = true,
     onPointerDown,
@@ -23,6 +25,7 @@ export const DropdownMenuContent = (inProps: DropdownMenuContentProps) => {
 
   const {
     triggerRef,
+    contentRef,
     isKeyboardOpenRef,
     isNested,
     open,
@@ -76,6 +79,7 @@ export const DropdownMenuContent = (inProps: DropdownMenuContentProps) => {
         }}
       >
         <Native.div
+          ref={useMergedRef(ref, contentRef)}
           {...props}
           onPointerDown={(event) => {
             onPointerDown?.(event);

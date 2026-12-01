@@ -5,6 +5,7 @@ const DROPDOWN_MENU_NAME = 'DropdownMenu';
 
 type DropdownMenuContextValue = {
   triggerRef: RefObject<HTMLElement | null>;
+  contentRef: RefObject<HTMLElement | null>;
   openTimeoutRef: RefObject<number>;
   isKeyboardOpenRef: RefObject<boolean>;
   isNested: boolean;

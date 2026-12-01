@@ -1,61 +1,66 @@
-import { styled } from '../utils';
+import type { PropsWithChildren } from 'react';
+import { cn, styled } from '../utils';
 
-const Wrapper = styled('div')(
-  'mt-4',
-  'mb-12',
-  '-mx-4',
-  'rounded',
-  'border',
-  'border-border',
-  'overflow-auto'
+const clsx = {
+  wrapper: cn(
+    'mt-4',
+    'mb-12',
+    '-mx-4',
+    'rounded',
+    'border',
+    'border-border',
+    'overflow-auto'
+  ),
+  table: 'w-full',
+  head: 'border-b border-border',
+  body: 'text-sm font-mono',
+  row: 'not-first:border-t not-last:border-b border-border',
+  cell: 'w-1/3 p-2 first:pl-4 last:pr-4',
+  hcell: 'font-semibold text-left',
+};
+
+const HCell = styled('th')(clsx.cell, clsx.hcell);
+const Cell = styled('td')(clsx.cell);
+
+type PropsTableProps = PropsWithChildren<{
+  slot?: boolean;
+}>;
+
+export const PropsTable = ({ slot, children }: PropsTableProps) => (
+  <div className={clsx.wrapper}>
+    <table className={clsx.table}>
+      <thead className={clsx.head}>
+        <tr className={clsx.row}>
+          <HCell>Prop</HCell>
+          <HCell>Type</HCell>
+          <HCell>Default</HCell>
+        </tr>
+      </thead>
+      <tbody className={clsx.body}>
+        {slot && (
+          <>
+            <PropsTableRow name="as" />
+            <PropsTableRow name="asChild" type="boolean" />
+          </>
+        )}
+        {children}
+      </tbody>
+    </table>
+  </div>
 );
 
-const cellClsx = 'w-1/3 p-2 first:pl-4 last:pr-4';
-
-const Table = styled('table')('w-full');
-const Head = styled('thead')('border-b border-border');
-const Body = styled('tbody')('text-sm font-mono');
-const Header = styled('th')('font-semibold text-left', cellClsx);
-const Cell = styled('td')(cellClsx);
-const Row = styled('tr')('not-first:border-t not-last:border-b border-border');
-
-type PropTableProps = {
-  props: {
-    [key: string]: {
-      type: string;
-      default?: string;
-    };
-  };
+type PropsTableRowProps = {
+  name: string;
+  type?: string;
+  default?: string;
 };
 
-export const PropsTable = ({ props }: PropTableProps) => {
-  const entries = Object.entries(props);
-  return (
-    entries.length > 0 && (
-      <Wrapper>
-        <Table>
-          <Head>
-            <Row>
-              <Header>Prop</Header>
-              <Header>Type</Header>
-              <Header>Default</Header>
-            </Row>
-          </Head>
-          <Body>
-            {entries.map(([name, prop]) => {
-              const isUndefined = !prop.default || prop.default === 'undefined';
-              const defaultValue = isUndefined ? '—' : prop.default;
-              return (
-                <Row key={name}>
-                  <Cell>{name}</Cell>
-                  <Cell>{prop.type}</Cell>
-                  <Cell>{defaultValue}</Cell>
-                </Row>
-              );
-            })}
-          </Body>
-        </Table>
-      </Wrapper>
-    )
-  );
-};
+const PropsTableRow = (props: PropsTableRowProps) => (
+  <tr className={clsx.row}>
+    <Cell>{props.name}</Cell>
+    <Cell>{props.type || 'string'}</Cell>
+    <Cell>{props.default || '—'}</Cell>
+  </tr>
+);
+
+PropsTable.Row = PropsTableRow;

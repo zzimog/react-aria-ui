@@ -1,6 +1,6 @@
 import { cn } from './utils';
 
-const clsxPreset = {
+export const clsxPreset = {
   glass: [
     'gap-1',
     'p-1',

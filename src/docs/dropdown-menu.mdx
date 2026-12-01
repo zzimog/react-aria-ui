@@ -1,0 +1,96 @@
+# Dropdown Menu
+
+A menu with a set of actions, triggered by a button.
+
+<DemoBox>
+  <DropdownMenu />
+</DemoBox>
+
+## Anathomy
+
+```tsx
+import { DropdownMenu } from '@lib';
+
+export default () => (
+  <DropdownMenu>
+    <DropdownMenu.Trigger />
+    <DropdownMenu.Content>
+      <DropdownMenu.Label />
+      <DropdownMenu.Item />
+      <DropdownMenu.Separator />
+
+      <DropdownMenu.CheckboxItem />
+
+      <DropdownMenu.RadioGroup>
+        <DropdownMenu.RadioItem />
+      </DropdownMenu.RadioGroup>
+
+      <DropdownMenu.Group>
+        <DropdownMenu.Item />
+      </DropdownMenu.Group>
+
+      <DropdownMenu>
+        <DropdownMenu.Trigger />
+        <DropdownMenu.Content>
+          <DropdownMenu.Item />
+        </DropdownMenu.Content>
+      </DropdownMenu>
+    </DropdownMenu.Content>
+  </DropdownMenu>
+);
+```
+
+## Elements
+
+### Root
+
+Provide the main component context.
+
+<PropsTable>
+  <Prop name="open" type="boolean" />
+  <Prop name="defaultOpen" type="boolean" />
+  <Prop name="onOpenChange" type="(boolean): void" />
+</PropsTable>
+
+### Trigger
+
+The button that toggles the dropdown menu. Renders a `button` element.
+
+<PropsTable slot />
+
+### Content
+
+Layer shown when the menu is open.
+
+<PropsTable slot>
+  <Prop name="align" type='"start" | "end"' />
+  <Prop name="loopFocus" type="boolean" />
+</PropsTable>
+
+### Item
+
+Renders a `button` element and inherits its props.
+
+<PropsTable slot>
+  <Prop name="onItemSelect" type='(ItemSelectEvent): void' />
+</PropsTable>
+
+### Group
+
+Used to group multiple `Item`s together.
+
+<PropsTable slot>
+  <Prop name="disabled" type='boolean' />
+</PropsTable>
+
+### Label
+
+An accessible element to render label. It is not focusable.
+
+<PropsTable slot />
+
+### Separator
+
+Visually separates items in a menu. Renders a `div` element.
+
+<PropsTable slot />

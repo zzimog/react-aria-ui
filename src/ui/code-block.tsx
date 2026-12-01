@@ -20,7 +20,7 @@ type CodeBlockProps = {
 export const CodeBlock = (inProps: CodeBlockProps) => {
   const { code = '', theme = 'light' } = inProps;
   return (
-    <div className="mt-4 mb-12">
+    <div data-codeblock="" className="mt-4 mb-12">
       <SyntaxHighlighter
         language="tsx"
         style={Style[theme]}

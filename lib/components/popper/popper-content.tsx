@@ -26,7 +26,7 @@ export const PopperContent = (inProps: PopperContentProps) => {
     align: alignProp = 'center',
     gap = 8,
     padding = 8,
-    contain = true,
+    contain = false,
     style,
     ...props
   } = inProps;

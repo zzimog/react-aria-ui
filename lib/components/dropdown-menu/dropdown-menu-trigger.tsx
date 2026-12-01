@@ -15,6 +15,7 @@ export const DropdownMenuTrigger = (inProps: DropdownMenuTriggerProps) => {
 
   const {
     triggerRef,
+    contentRef,
     openTimeoutRef,
     isKeyboardOpenRef,
     isNested,
@@ -47,12 +48,10 @@ export const DropdownMenuTrigger = (inProps: DropdownMenuTriggerProps) => {
         const ARROW_OPEN_KEY = isNested ? 'ArrowRight' : 'ArrowDown';
         const OPEN_KEYS = ['Enter', ' ', ARROW_OPEN_KEY];
         if (OPEN_KEYS.includes(event.key)) {
+          contentRef.current?.focus();
           isKeyboardOpenRef.current = true;
-
-          if (event.key === ARROW_OPEN_KEY) {
-            onOpenChange(true);
-            event.preventDefault();
-          }
+          onOpenChange(true);
+          event.preventDefault();
         }
       }}
     >

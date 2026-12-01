@@ -29,4 +29,11 @@ export default defineConfig([
       'import-x/no-cycle': ['error', { maxDepth: 1 }],
     },
   },
+  {
+    files: ['src/**/*.tsx'],
+    rules: {
+      '@typescript-eslint/no-explicit-any': 'off',
+      'react-refresh/only-export-components': 'off',
+    },
+  },
 ]);

@@ -32,6 +32,7 @@ export const DropdownMenu = (inProps: DropdownMenuProps) => {
   });
 
   const triggerRef = useRef<HTMLElement>(null);
+  const contentRef = useRef<HTMLElement>(null);
   const openTimeoutRef = useRef(0);
   const isKeyboardOpenRef = useRef(false);
   const context = useDropdownMenuContext();
@@ -55,6 +56,7 @@ export const DropdownMenu = (inProps: DropdownMenuProps) => {
   return (
     <DropdownMenuContext
       triggerRef={triggerRef}
+      contentRef={contentRef}
       openTimeoutRef={openTimeoutRef}
       isKeyboardOpenRef={isKeyboardOpenRef}
       isNested={Boolean(context)}
