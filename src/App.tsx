@@ -1,23 +1,11 @@
-import { RovingGroup } from '@lib';
+import { dropdownMenu } from "./docs";
 
-function App() {
+const App = () => {
   return (
-    <>
-      <RovingGroup>
-        <RovingGroup.Item>1</RovingGroup.Item>
-        <RovingGroup.Item>2</RovingGroup.Item>
-        <RovingGroup.Item disabled>3</RovingGroup.Item>
-        <RovingGroup.Item>4</RovingGroup.Item>
-        <RovingGroup.Item>5</RovingGroup.Item>
-      </RovingGroup>
-      <br />
-      <RovingGroup orientation="horizontal" style={{ display: 'flex' }}>
-        <RovingGroup.Item>1</RovingGroup.Item>
-        <RovingGroup.Item>2</RovingGroup.Item>
-        <RovingGroup.Item>3</RovingGroup.Item>
-      </RovingGroup>
-    </>
+    <main className="max-w-210 mx-auto">
+      {dropdownMenu}
+    </main>
   );
-}
+};
 
 export default App;

@@ -1,86 +1,112 @@
-import { Native, type NativeProps } from '@components';
-import { useControllableState } from '@hooks';
-import { createCollection, createContext } from '@utils';
+import { useCallback, useState, type FocusEvent } from 'react';
+import { Native, type NativeProps } from '@lib/components';
+import { useControllableState } from '@lib/hooks';
+import { composeHandlers, focus, focusFirst, match } from '@lib/utils';
+import { getFocusIntent } from './get-focus-intent';
+import { RovingGroupGroup } from './roving-group-group';
 import { RovingGroupItem } from './roving-group-item';
+import {
+  ROVING_GROUP_NAME,
+  RovingGroupContext,
+  useRovingGroupCollectionRoot,
+  type Direction,
+  type Orientation,
+} from './roving-group-scope';
 
-type Direction = 'ltr' | 'rtl';
-
-type Orientation = 'horizontal' | 'vertical';
-
-const DISPLAY_NAME = 'RovingGroup';
-
-/**
- * Context
- */
-type RovingGroupContextValue = {
-  dir: Direction;
-  orientation: Orientation;
-  disabled: boolean;
-  currentId?: string;
-  onCurrentIdChange(id: string): void;
-};
-
-const [RovingGroupContext, useRovingGroupContext] =
-  createContext<RovingGroupContextValue>(DISPLAY_NAME);
-
-/**
- * Collection
- */
-type RovingGroupItemsData = {
-  disabled: boolean;
-};
-
-const [useRovingGroupCollectionRoot, useRovingGroupCollectionItem] =
-  createCollection<RovingGroupItemsData>(DISPLAY_NAME);
-
-/**
- * Root
- */
 type RovingGroupProps = NativeProps<'div'> & {
   dir?: Direction;
   orientation?: Orientation;
   disabled?: boolean;
-  value?: string;
-  defaultValue?: string;
-  onValueChange?(id: string): void;
+  currentId?: string;
+  defaultCurrentId?: string;
+  onCurrentIdChange?(id: string): void;
+  onEntryFocus?(event: FocusEvent): void;
 };
 
-/**
- * @todo Implement controllable state.
- */
 export const RovingGroup = (inProps: RovingGroupProps) => {
   const {
     orientation = 'vertical',
     disabled = false,
-    value,
-    defaultValue,
-    onValueChange,
+    currentId: currentIdProp,
+    defaultCurrentId = '',
+    onCurrentIdChange,
+    onEntryFocus,
+    onKeyDown,
+    onFocus,
     ...props
   } = inProps;
 
-  const [RovingGroupCollection] = useRovingGroupCollectionRoot();
-  const [currentId, setCurrentId] = useControllableState<string | undefined>({
-    prop: value,
-    defaultProp: defaultValue,
-    onChange: onValueChange,
+  const [currentId, setCurrentId] = useControllableState<string>({
+    prop: currentIdProp,
+    defaultProp: defaultCurrentId,
+    onChange: onCurrentIdChange,
   });
+
+  const [RovingGroupCollection, getItems] = useRovingGroupCollectionRoot();
+  const [itemsCount, setItemsCount] = useState(0);
+  const hasItems = itemsCount > 0;
+  const hasCurrent = currentId !== '';
+  const tabIndex = hasItems && hasCurrent ? -1 : 0;
+
+  const dir = props.dir || 'ltr';
 
   return (
     <RovingGroupContext
-      dir={props.dir || 'ltr'}
+      dir={dir}
       orientation={orientation}
       disabled={disabled}
       currentId={currentId}
       onCurrentIdChange={setCurrentId}
     >
-      <RovingGroupCollection>
-        <Native.div {...props} />
+      <RovingGroupCollection
+        onItemAdd={useCallback(() => setItemsCount((c) => c + 1), [])}
+        onItemRemove={useCallback(() => setItemsCount((c) => c - 1), [])}
+      >
+        <Native.div
+          tabIndex={tabIndex}
+          aria-orientation={orientation}
+          {...props}
+          onKeyDown={composeHandlers(onKeyDown, (event) => {
+            if (event.target !== event.currentTarget) return;
+
+            const intent = getFocusIntent({ event, dir, orientation });
+            if (intent) {
+              const items = getItems().filter((i) => !i.disabled);
+              const lastIndex = items.length - 1;
+              const index = match(intent, {
+                first: 0,
+                next: 0,
+                last: lastIndex,
+                prev: lastIndex,
+              });
+
+              if (index === undefined) return;
+              focus(items[index]?.element);
+
+              event.preventDefault();
+            }
+          })}
+          onFocus={composeHandlers(onFocus, (event) => {
+            if (event.target !== event.currentTarget) return;
+
+            onEntryFocus?.(event);
+            if (!event.defaultPrevented) {
+              const items = getItems().filter((i) => !i.disabled);
+              const active = items.find((i) => i.active);
+              const current = items.find((i) => i.id === currentId);
+              const elements = ([active, current, ...items] as typeof items)
+                .filter(Boolean)
+                .map((i) => i.element);
+
+              focusFirst(elements);
+            }
+          })}
+        />
       </RovingGroupCollection>
     </RovingGroupContext>
   );
 };
 
-RovingGroup.displayName = DISPLAY_NAME;
-RovingGroup.useContext = useRovingGroupContext;
-RovingGroup.useCollection = useRovingGroupCollectionItem;
+RovingGroup.displayName = ROVING_GROUP_NAME;
 RovingGroup.Item = RovingGroupItem;
+RovingGroup.Group = RovingGroupGroup;

@@ -1,41 +1,52 @@
 import { useCallback, useId, type KeyboardEvent } from 'react';
-import { Native, type NativeProps } from '@components';
-import { clamp, composeHandlers, match } from '@utils';
-import { RovingGroup } from './roving-group';
+import { Native, type NativeProps } from '@lib/components';
+import { clamp, composeHandlers, match } from '@lib/utils';
+import { getFocusIntent } from './get-focus-intent';
+import {
+  ROVING_GROUP_NAME,
+  RovingGroupCollectionItem,
+  useRovingGroupCollection,
+  useRovingGroupContext,
+} from './roving-group-scope';
 
-const NAV_KEYS = ['Home', 'End', 'PageDown', 'PageUp'];
-const NAV_DIR = {
-  horizontal: ['ArrowLeft', 'ArrowRight'],
-  vertical: ['ArrowUp', 'ArrowDown'],
-};
-
-const DISPLAY_NAME = 'RovingGroup.Item';
+const DISPLAY_NAME = `${ROVING_GROUP_NAME}.Item`;
 
 type RovingGroupItemProps = NativeProps<'div'> & {
+  rovingId?: string;
+  active?: boolean;
   disabled?: boolean;
 };
 
 export const RovingGroupItem = (inProps: RovingGroupItemProps) => {
-  const { onMouseDown, onFocus, onKeyDown, ...props } = inProps;
+  const {
+    rovingId: rovingIdProp,
+    active,
+    disabled,
+    onMouseDown,
+    onFocus,
+    onKeyDown,
+    ...props
+  } = inProps;
 
-  const context = RovingGroup.useContext(DISPLAY_NAME);
+  const context = useRovingGroupContext(DISPLAY_NAME);
   const { dir, orientation, currentId, onCurrentIdChange } = context;
 
   const autoId = useId();
-  const id = props.id || autoId;
-  const disabled = props.disabled || context.disabled || false;
+  const rovingId = rovingIdProp || props.id || autoId;
 
-  const isCurrent = id === currentId;
-  const currentIndex = isCurrent ? 0 : -1;
-  const index = currentId ? currentIndex : 0;
+  const isActive = active || false;
+  const isDisabled = disabled || context.disabled || false;
 
-  const [CollectionItem, getItems] = RovingGroup.useCollection();
+  const isCurrent = rovingId === currentId;
+  const tabIndex = isCurrent ? 0 : -1;
+
+  const getItems = useRovingGroupCollection();
 
   const handleKeyDown = useCallback(
-    ({ key, target, ...event }: KeyboardEvent) => {
+    (event: KeyboardEvent) => {
       if (
-        disabled ||
-        target !== event.currentTarget ||
+        isDisabled ||
+        event.target !== event.currentTarget ||
         event.metaKey ||
         event.ctrlKey ||
         event.altKey ||
@@ -44,22 +55,19 @@ export const RovingGroupItem = (inProps: RovingGroupItemProps) => {
         return;
       }
 
-      const rtl = orientation === 'horizontal' && dir === 'rtl';
-      const DIR_KEYS = NAV_DIR[orientation];
-      const [KEY_PREV, KEY_NEXT] = rtl ? [...DIR_KEYS].reverse() : DIR_KEYS;
-
-      if ([KEY_PREV, KEY_NEXT, ...NAV_KEYS].includes(key)) {
+      const intent = getFocusIntent({ event, dir, orientation });
+      if (intent) {
         const items = getItems().filter((i) => !i.disabled);
-        const current = items.findIndex((i) => i.element === target);
+        const current = items.findIndex((i) => i.element === event.target);
         const last = items.length - 1;
 
-        const next = match(key, {
-          Home: 0,
-          End: last,
-          PageUp: Math.max(current - 10, 0),
-          PageDown: Math.min(current + 10, last),
-          [KEY_PREV!]: clamp(current - 1, 0, last, true),
-          [KEY_NEXT!]: clamp(current + 1, 0, last, true),
+        const next = match(intent, {
+          first: 0,
+          last,
+          prev: clamp(current - 1, 0, last, true),
+          next: clamp(current + 1, 0, last, true),
+          prevStep: Math.max(current - 10, 0),
+          nextStep: Math.min(current + 10, last),
         });
 
         const candidate = items[next!];
@@ -68,24 +76,32 @@ export const RovingGroupItem = (inProps: RovingGroupItemProps) => {
         event.preventDefault?.();
       }
     },
-    [disabled, dir, orientation, getItems]
+    [dir, orientation, isDisabled, getItems]
   );
 
+  const isHorizontal = orientation === 'horizontal';
+  const Comp = isHorizontal ? Native.span : Native.div;
+
   return (
-    <CollectionItem disabled={disabled}>
-      <Native.div
-        data-active={isCurrent ? '' : undefined}
-        id={id}
-        tabIndex={disabled ? -1 : index}
+    <RovingGroupCollectionItem
+      id={rovingId}
+      active={isActive}
+      disabled={isDisabled}
+    >
+      <Comp
+        tabIndex={isDisabled ? -1 : tabIndex}
         {...props}
         onMouseDown={composeHandlers(onMouseDown, (event) => {
-          if (disabled) event.preventDefault();
-          else onCurrentIdChange(id);
+          if (isDisabled) event.preventDefault();
+          else onCurrentIdChange(rovingId);
         })}
-        onFocus={composeHandlers(onFocus, () => onCurrentIdChange(id))}
+        onFocus={composeHandlers(onFocus, () => {
+          if (isDisabled) return;
+          onCurrentIdChange(rovingId);
+        })}
         onKeyDown={composeHandlers(onKeyDown, handleKeyDown)}
       />
-    </CollectionItem>
+    </RovingGroupCollectionItem>
   );
 };
 

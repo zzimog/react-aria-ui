@@ -1,0 +1,97 @@
+import { Menu, Native, Popover, type NativeProps } from '@lib/components';
+import { composeHandlers } from '@lib/utils';
+import {
+  DROPDOWN_MENU_NAME,
+  useDropdownMenuContext,
+} from './dropdown-menu-scope';
+
+const DISPLAY_NAME = `${DROPDOWN_MENU_NAME}.Content`;
+
+type DropdownMenuContentProps = NativeProps<'div'> & {
+  align?: 'start' | 'end';
+  loopFocus?: boolean;
+};
+
+export const DropdownMenuContent = (inProps: DropdownMenuContentProps) => {
+  const {
+    align = 'start',
+    loopFocus = true,
+    onPointerDown,
+    onKeyDown,
+    ...props
+  } = inProps;
+
+  const {
+    triggerRef,
+    isKeyboardOpenRef,
+    isNested,
+    open,
+    onOpenChange,
+    onCloseAll,
+  } = useDropdownMenuContext(DISPLAY_NAME);
+
+  return (
+    <Popover.Content
+      asChild
+      side={isNested ? 'right' : 'bottom'}
+      align={align}
+      gap={isNested ? -4 : 8}
+      contain={false}
+      loopFocus={loopFocus}
+      trapFocus={open}
+      onMountFocus={(event) => {
+        const keyboardOpen = isKeyboardOpenRef.current;
+        if (isNested && !keyboardOpen) {
+          event.preventDefault();
+        }
+      }}
+      onPointerDownOutside={(event) => {
+        const { defaultEvent, branches } = event.detail;
+        const target = defaultEvent.target as HTMLElement;
+        if (triggerRef.current?.contains(target)) {
+          event.preventDefault();
+        } else if (!branches.some((b) => b.contains(target))) {
+          onCloseAll();
+        }
+      }}
+      onFocusOutside={(event) => {
+        const { defaultEvent } = event.detail;
+        const target = defaultEvent.target as HTMLElement;
+        if (!triggerRef.current?.contains(target)) {
+          onOpenChange(false);
+        }
+      }}
+      onCloseFocus={(event) => {
+        if (!event.target) return;
+        event.preventDefault();
+      }}
+    >
+      <Menu
+        asChild
+        onItemSelect={() => onCloseAll()}
+        onEntryFocus={(event) => {
+          if (!isKeyboardOpenRef.current) {
+            event.preventDefault();
+          }
+        }}
+      >
+        <Native.div
+          {...props}
+          onPointerDown={(event) => {
+            onPointerDown?.(event);
+            event.preventDefault();
+          }}
+          onKeyDown={composeHandlers(onKeyDown, (event) => {
+            if (!isNested) return;
+            if (event.key === 'ArrowLeft') {
+              onOpenChange(false);
+              event.preventDefault();
+            }
+          })}
+        />
+      </Menu>
+    </Popover.Content>
+  );
+};
+
+DropdownMenuContent.displayName = DISPLAY_NAME;

@@ -1,14 +1,15 @@
 import {
   createElement,
   useCallback,
+  useMemo,
   useRef,
   useState,
   type FC,
   type PropsWithChildren,
   type Ref,
 } from 'react';
-import { Native } from '../components/native';
-import { useMergedRef } from '../hooks/use-merged-ref';
+import { Native } from '@lib/components';
+import { useCallbackRef, useMergedRef } from '@lib/hooks';
 import { createContext } from './create-context';
 import { shallowEqual } from './shallow-equal';
 
@@ -22,65 +23,38 @@ type ContextValue<T extends object> = {
   onItemRemove(item: HTMLElement): void;
 };
 
+type CollectionRootProps = PropsWithChildren<{
+  onItemAdd?(item: HTMLElement): void;
+  onItemRemove?(item: HTMLElement): void;
+}>;
+
 type CollectionItemProps<T extends object> = PropsWithChildren<
   T & { ref?: Ref<HTMLElement> }
 >;
 
 type CollectionRootHook<T extends object> = () => readonly [
-  FC<PropsWithChildren>,
+  FC<CollectionRootProps>,
   () => CollectionItemsData<T>,
 ];
 
-type CollectionItemHook<T extends object> = () => readonly [
-  FC<CollectionItemProps<T>>,
-  () => CollectionItemsData<T>,
-];
+type CollectionGetItemsHook<T extends object> =
+  () => () => CollectionItemsData<T>;
 
-/**
- * Creates a typed collection primitive: a set of components and hooks that
- * let descendants register themselves and be read back in DOM order.
- *
- * The `name` is used to build the display names of the generated components
- * (e.g. `${name}.Root`) and to label errors thrown when a hook is used
- * outside of its provider, which makes debugging easier in React DevTools.
- *
- * @template T - Shape of the data attached to each item. Must be an object,
- * so it can be compared with a shallow equality check when an item
- * re-registers.
- *
- * @param name - Display name of the collection, used for component display
- * names and error messages.
- *
- * @returns A readonly tuple of three elements:
- * - `[0]` — `Item`: component that registers its DOM element and `T` data
- *   in the collection on mount and unregisters on unmount.
- * - `[1]` — `useCollection`: hook that creates a collection scope and
- *   returns `[Root, getItems]`. Call it in the component that owns the
- *   collection and render `Root` around the items.
- * - `[2]` — `useCollectionItems`: hook for descendants of `Root` that
- *   returns the (non-reactive) `getItems` getter from the nearest context.
- *
- * @example
- * ```tsx
- * const [Item, useCollection, useItems] = createCollection<{ value: string }>("Tabs");
- *
- * function Tabs({ children }: PropsWithChildren) {
- *   const [Root, getItems] = useCollection();
- *   return <Root onKeyDown={() => getItems()}>{children}</Root>;
- * }
- *
- * function Tab({ value }: { value: string }) {
- *   const getItems = useItems();
- *   return <Item value={value} onFocus={() => getItems()} />;
- * }
- * ```
- */
+type CollectionItem<T extends object> = FC<CollectionItemProps<T>>;
+
 export function createCollection<T extends object>(
   name: string
-): readonly [CollectionRootHook<T>, CollectionItemHook<T>] {
-  const COLLECTION_NAME = `${name}Collection`;
+): readonly [
+  CollectionRootHook<T>,
+  CollectionGetItemsHook<T>,
+  CollectionItem<T>,
+] {
+  const BASE_NAME = `${name}.Collection`;
+  const ROOT_NAME = `${BASE_NAME}.Root`;
+  const ITEM_NAME = `${BASE_NAME}.Item`;
+
   const [CollectionContext, useCollectionContext] =
-    createContext<ContextValue<T>>(COLLECTION_NAME);
+    createContext<ContextValue<T>>(BASE_NAME);
 
   function useCollectionRoot(): readonly [
     FC<PropsWithChildren>,
@@ -109,10 +83,30 @@ export function createCollection<T extends object>(
       /**
        * Root
        */
-      const CollectionRoot = ({ children }: PropsWithChildren) => {
-        return createElement(CollectionContext, context, children);
+      const CollectionRoot = (inProps: CollectionRootProps) => {
+        const { children, onItemAdd, onItemRemove } = inProps;
+        const handleItemAdd = useCallbackRef(onItemAdd);
+        const handleItemRemove = useCallbackRef(onItemRemove);
+
+        const contextValue = useMemo(
+          () => ({
+            getItems: context.getItems,
+            onItemAdd(item: HTMLElement, data: T) {
+              const isNew = !items.has(item);
+              context.onItemAdd(item, data);
+              if (isNew) handleItemAdd(item);
+            },
+            onItemRemove(item: HTMLElement) {
+              context.onItemRemove(item);
+              handleItemRemove(item);
+            },
+          }),
+          [handleItemAdd, handleItemRemove]
+        );
+
+        return createElement(CollectionContext, contextValue, children);
       };
-      CollectionRoot.displayName = `${COLLECTION_NAME}.Root`;
+      CollectionRoot.displayName = ROOT_NAME;
 
       return [CollectionRoot, context.getItems] as const;
     });
@@ -123,10 +117,9 @@ export function createCollection<T extends object>(
   /**
    * Item
    */
-  const ITEM_DISPLAY_NAME = `${COLLECTION_NAME}.Item`;
   const CollectionItem = (inProps: CollectionItemProps<T>) => {
     const { ref: refProp, children, ...props } = inProps;
-    const collection = useCollectionContext(ITEM_DISPLAY_NAME);
+    const collection = useCollectionContext(ITEM_NAME);
 
     const itemDataRef = useRef(props);
     if (!shallowEqual(itemDataRef.current, props)) {
@@ -148,14 +141,14 @@ export function createCollection<T extends object>(
       children,
     });
   };
-  CollectionItem.displayName = ITEM_DISPLAY_NAME;
+  CollectionItem.displayName = ITEM_NAME;
 
-  const useCollectionItem = () => {
-    const context = useCollectionContext(ITEM_DISPLAY_NAME);
-    return [CollectionItem, context.getItems] as const;
+  const useCollection = () => {
+    const context = useCollectionContext(ITEM_NAME);
+    return context.getItems;
   };
 
-  return [useCollectionRoot, useCollectionItem];
+  return [useCollectionRoot, useCollection, CollectionItem];
 }
 
 function getSortedItemsData<T extends object>(items: Map<HTMLElement, T>) {

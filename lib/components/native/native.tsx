@@ -8,7 +8,7 @@ import {
   type JSX,
   type Ref,
 } from 'react';
-import { useMergedRef } from '@hooks';
+import { useMergedRef } from '@lib/hooks';
 import { mergeProps } from './merge-props';
 import { tags } from './tags';
 

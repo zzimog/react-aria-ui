@@ -8,15 +8,23 @@ export function mergeProps(parentProps: Props, childProps: Props) {
     const parentPropValue = parentProps[prop];
     const childPropValue = childProps[prop];
 
-    if (prop === 'data-slot') {
-      overrideProps[prop] = `${parentPropValue} ${childPropValue}`;
-    } else if (prop === 'className') {
-      overrideProps[prop] = mergeStringsProps(parentPropValue, childPropValue);
-    } else if (prop === 'style') {
-      overrideProps[prop] = { ...parentPropValue, ...childPropValue };
-    } else if (['aria-describedby', 'aria-controls'].includes(prop)) {
-      overrideProps[prop] = mergeStringsProps(childPropValue, parentPropValue);
-    } else if (/^on[A-Z]/.test(prop)) {
+    switch (prop) {
+      case 'data-slot':
+        overrideProps[prop] = `${parentPropValue} ${childPropValue}`;
+        break;
+      case 'className':
+        overrideProps[prop] = mergeStrings(parentPropValue, childPropValue);
+        break;
+      case 'style':
+        overrideProps[prop] = { ...parentPropValue, ...childPropValue };
+        break;
+      case 'aria-describedby':
+      case 'aria-controls':
+        overrideProps[prop] = mergeStrings(childPropValue, parentPropValue);
+        break;
+    }
+
+    if (/^on[A-Z]/.test(prop)) {
       // merge if exists on both
       if (parentPropValue && childPropValue) {
         overrideProps[prop] = (...args: unknown[]) => {
@@ -34,7 +42,7 @@ export function mergeProps(parentProps: Props, childProps: Props) {
   return { ...parentProps, ...overrideProps };
 }
 
-function mergeStringsProps(...values: unknown[]) {
+function mergeStrings(...values: unknown[]) {
   const strings = new Set<string>();
   for (const value of values) {
     if (typeof value !== 'string') continue;
