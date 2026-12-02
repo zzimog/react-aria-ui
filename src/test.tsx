@@ -3,10 +3,12 @@ import { ChevronDown, ChevronRight } from 'lucide-react';
 import { clsx } from './clsx';
 import { styled } from './utils';
 
+const itemHoverCn = 'hover:bg-purple-200';
+
 const Menu = Menubar.Menu;
-const Item = styled(Menubar.Item)(clsx.menu.item);
-const Trigger = styled(Menubar.Trigger)(clsx.menu.item);
-const Content = styled(Menubar.Content)(clsx.content);
+const Item = styled(Menubar.Item)(clsx.menu.item, itemHoverCn);
+const Trigger = styled(Menubar.MenuTrigger)(clsx.menu.item, itemHoverCn);
+const Content = styled(Menubar.MenuContent)(clsx.content);
 const ArrowDown = styled(ChevronDown)('mt-1 -ml-1');
 const ArrowRight = styled(ChevronRight)('ml-1');
 
@@ -48,7 +50,7 @@ export const Test = () => {
       </Menu>
 
       <Item>Item 1</Item>
-      <Item>Item 2</Item>
+      <Item disabled>Item 2</Item>
       <Item>Item 3</Item>
     </Menubar>
   );

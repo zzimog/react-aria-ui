@@ -1,13 +1,15 @@
-import { DropdownMenu, Menu, Native, type NativeProps } from '@lib/components';
+import { useRef } from 'react';
+import { Menu, Native, type NativeProps } from '@lib/components';
 import { useControllableState } from '@lib/hooks';
-import { MenubarContent } from './menubar-content';
 import { MenubarItem } from './menubar-item';
+import { MenubarMenu } from './menubar-menu';
+import { MenubarMenuContent } from './menubar-menu-content';
+import { MenubarTrigger } from './menubar-menu-trigger';
 import {
   MENUBAR_NAME,
   MenubarContext,
-  useMenubarContext,
+  useMenubarCollectionRoot,
 } from './menubar-scope';
-import { MenubarTrigger } from './menubar-trigger';
 
 type MenubarProps = NativeProps<'div'> & {
   value?: string;
@@ -20,6 +22,7 @@ export const Menubar = (inProps: MenubarProps) => {
     value: valueProp,
     defaultValue = '',
     onValueChange,
+    onKeyDown,
     ...props
   } = inProps;
 
@@ -29,23 +32,47 @@ export const Menubar = (inProps: MenubarProps) => {
     onChange: onValueChange,
   });
 
-  const context = useMenubarContext();
+  const [MenubarCollection, getItems] = useMenubarCollectionRoot();
+  const isOpenRef = useRef(false);
 
   return (
     <MenubarContext
-      isNested={Boolean(context)}
+      isOpenRef={isOpenRef}
       value={value}
       onValueChange={setValue}
     >
-      <Menu orientation="horizontal" value={value} onValueChange={setValue}>
-        <Native.div role="menubar" {...props} />
-      </Menu>
+      <MenubarCollection>
+        <div>Value: {value}</div>
+        <Menu
+          asChild
+          orientation="horizontal"
+          value={value}
+          onValueChange={setValue}
+        >
+          <Native.div
+            role="menubar"
+            {...props}
+            onKeyDown={(event) => {
+              onKeyDown?.(event);
+              if (event.defaultPrevented) return;
+
+              const KEYS = ['ArrowLeft', 'ArrowRight'];
+              if (KEYS.includes(event.key)) {
+                event.preventDefault();
+
+                const items = getItems().filter((i) => !i.disabled);
+                console.log(items);
+              }
+            }}
+          />
+        </Menu>
+      </MenubarCollection>
     </MenubarContext>
   );
 };
 
 Menubar.displayName = MENUBAR_NAME;
-Menubar.Menu = DropdownMenu;
 Menubar.Item = MenubarItem;
-Menubar.Trigger = MenubarTrigger;
-Menubar.Content = MenubarContent;
+Menubar.Menu = MenubarMenu;
+Menubar.MenuTrigger = MenubarTrigger;
+Menubar.MenuContent = MenubarMenuContent;

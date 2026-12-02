@@ -11,6 +11,7 @@ const DISPLAY_NAME = `${DROPDOWN_MENU_NAME}.Content`;
 type DropdownMenuContentProps = NativeProps<'div'> & {
   align?: 'start' | 'end';
   loopFocus?: boolean;
+  trapFocus?: boolean;
 };
 
 export const DropdownMenuContent = (inProps: DropdownMenuContentProps) => {
@@ -18,6 +19,7 @@ export const DropdownMenuContent = (inProps: DropdownMenuContentProps) => {
     ref,
     align = 'start',
     loopFocus = true,
+    trapFocus = true,
     onPointerDown,
     onKeyDown,
     ...props
@@ -41,7 +43,7 @@ export const DropdownMenuContent = (inProps: DropdownMenuContentProps) => {
       gap={isNested ? -4 : 8}
       contain={false}
       loopFocus={loopFocus}
-      trapFocus={open}
+      trapFocus={trapFocus && open}
       onMountFocus={(event) => {
         const keyboardOpen = isKeyboardOpenRef.current;
         if (isNested && !keyboardOpen) {

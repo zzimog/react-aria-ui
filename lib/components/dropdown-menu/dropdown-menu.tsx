@@ -1,6 +1,6 @@
 import { useCallback, useRef, type PropsWithChildren } from 'react';
 import { Menu, Popover } from '@lib/components';
-import { useControllableState } from '@lib/hooks';
+import { useCallbackRef, useControllableState } from '@lib/hooks';
 import { DropdownMenuContent } from './dropdown-menu-content';
 import {
   DROPDOWN_MENU_NAME,
@@ -15,6 +15,8 @@ type DropdownMenuProps = PropsWithChildren<{
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?(open: boolean): void;
+  onOpen?(): void;
+  onClose?(): void;
 }>;
 
 export const DropdownMenu = (inProps: DropdownMenuProps) => {
@@ -22,6 +24,8 @@ export const DropdownMenu = (inProps: DropdownMenuProps) => {
     open: openProp,
     defaultOpen = false,
     onOpenChange,
+    onOpen,
+    onClose,
     children,
   } = inProps;
 
@@ -31,21 +35,28 @@ export const DropdownMenu = (inProps: DropdownMenuProps) => {
     onChange: onOpenChange,
   });
 
+  const context = useDropdownMenuContext();
+
   const triggerRef = useRef<HTMLElement>(null);
   const contentRef = useRef<HTMLElement>(null);
   const openTimeoutRef = useRef(0);
   const isKeyboardOpenRef = useRef(false);
-  const context = useDropdownMenuContext();
+
+  const handleOpen = useCallbackRef(onOpen);
+  const handleClose = useCallbackRef(onClose);
 
   const handleOpenChange = useCallback(
     (open: boolean) => {
-      if (!open) {
+      setOpen(open);
+
+      if (open) handleOpen();
+      else {
+        handleClose();
         isKeyboardOpenRef.current = false;
         clearTimeout(openTimeoutRef.current);
       }
-      setOpen(open);
     },
-    [setOpen]
+    [setOpen, handleOpen, handleClose]
   );
 
   const handleCloseAll = useCallback(() => {

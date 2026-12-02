@@ -23,7 +23,7 @@ const [RovingGroupContext, useRovingGroupContext] =
 /**
  * Collection
  */
-type RovingGroupItemsData = {
+type RovingGroupItemData = {
   id: string;
   active: boolean;
   disabled: boolean;
@@ -33,7 +33,7 @@ const [
   useRovingGroupCollectionRoot,
   useRovingGroupCollection,
   RovingGroupCollectionItem,
-] = createCollection<RovingGroupItemsData>(ROVING_GROUP_NAME);
+] = createCollection<RovingGroupItemData>(ROVING_GROUP_NAME);
 
 export {
   type Direction,
@@ -41,7 +41,7 @@ export {
   ROVING_GROUP_NAME,
   RovingGroupContext,
   RovingGroupCollectionItem,
-  useRovingGroupCollection,
-  useRovingGroupCollectionRoot,
   useRovingGroupContext,
+  useRovingGroupCollectionRoot,
+  useRovingGroupCollection,
 };

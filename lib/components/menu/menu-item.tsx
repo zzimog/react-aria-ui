@@ -24,8 +24,9 @@ export const MenuItem = (inProps: MenuItemProps) => {
   const handleItemSelect = useCallbackRef(onItemSelect);
 
   return (
-    <RovingGroup.Item id={props.id || autoId} disabled={isDisabled} asChild>
+    <RovingGroup.Item asChild id={props.id || autoId} disabled={isDisabled}>
       <Native.button
+        id={autoId}
         role="menuitem"
         {...props}
         disabled={isDisabled}
