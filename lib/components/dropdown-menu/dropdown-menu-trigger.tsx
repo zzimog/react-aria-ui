@@ -10,15 +10,14 @@ const DISPLAY_NAME = `${DROPDOWN_MENU_NAME}.Trigger`;
 type DropdownMenuTriggerProps = NativeProps<'button'>;
 
 export const DropdownMenuTrigger = (inProps: DropdownMenuTriggerProps) => {
-  const { ref, onPointerOver, onPointerDown, onClick, onKeyDown, ...props } =
-    inProps;
+  const { ref, onPointerDown, onKeyDown, ...props } = inProps;
 
   const {
     triggerRef,
     contentRef,
     openTimeoutRef,
     isKeyboardOpenRef,
-    isNested,
+    nested,
     open,
     onOpenChange,
   } = useDropdownMenuContext(DISPLAY_NAME);
@@ -27,37 +26,30 @@ export const DropdownMenuTrigger = (inProps: DropdownMenuTriggerProps) => {
     <Popover.Trigger
       asChild
       ref={useMergedRef(ref, triggerRef)}
-      onPointerOver={(event) => {
-        onPointerOver?.(event);
-        if (open) event.preventDefault();
-      }}
       onPointerDown={(event) => {
         onPointerDown?.(event);
-        if (!isNested) return;
-        if (open) event.preventDefault();
-      }}
-      onClick={(event) => {
-        onClick?.(event);
-        if (!isNested) return;
+        if (!nested) return;
         if (open) event.preventDefault();
       }}
       onKeyDown={(event) => {
         onKeyDown?.(event);
         if (event.defaultPrevented) return;
 
-        const ARROW_OPEN_KEY = isNested ? 'ArrowRight' : 'ArrowDown';
+        const ARROW_OPEN_KEY = nested ? 'ArrowRight' : 'ArrowDown';
         const OPEN_KEYS = ['Enter', ' ', ARROW_OPEN_KEY];
         if (OPEN_KEYS.includes(event.key)) {
           contentRef.current?.focus();
           isKeyboardOpenRef.current = true;
           onOpenChange(true);
           event.preventDefault();
+        } else if (event.key === 'Escape') {
+          onOpenChange(false);
         }
       }}
     >
-      {isNested ? (
+      {nested ? (
         <Menu.Item
-          tabIndex={isNested ? -1 : undefined}
+          tabIndex={nested ? -1 : undefined}
           {...props}
           onPointerEnter={(event) => {
             props.onPointerEnter?.(event);

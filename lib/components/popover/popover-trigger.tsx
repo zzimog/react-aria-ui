@@ -8,7 +8,7 @@ const DISPLAY_NAME = `${POPOVER_NAME}.Trigger`;
 type PopoverTriggerProps = NativeProps<'button'>;
 
 export const PopoverTrigger = (inProps: PopoverTriggerProps) => {
-  const { ref, onClick, ...props } = inProps;
+  const { ref, onPointerDown, ...props } = inProps;
 
   const context = usePopoverContext(DISPLAY_NAME);
   const { triggerRef, open, onOpenChange } = context;
@@ -19,7 +19,7 @@ export const PopoverTrigger = (inProps: PopoverTriggerProps) => {
         ref={useMergedRef(ref, triggerRef)}
         aria-expanded={open}
         {...props}
-        onClick={composeHandlers(onClick, () => {
+        onPointerDown={composeHandlers(onPointerDown, () => {
           onOpenChange(!open);
         })}
       />

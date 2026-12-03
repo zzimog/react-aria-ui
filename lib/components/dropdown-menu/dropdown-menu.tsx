@@ -1,6 +1,6 @@
 import { useCallback, useRef, type PropsWithChildren } from 'react';
 import { Menu, Popover } from '@lib/components';
-import { useCallbackRef, useControllableState } from '@lib/hooks';
+import { useControllableState } from '@lib/hooks';
 import { DropdownMenuContent } from './dropdown-menu-content';
 import {
   DROPDOWN_MENU_NAME,
@@ -9,14 +9,10 @@ import {
 } from './dropdown-menu-scope';
 import { DropdownMenuTrigger } from './dropdown-menu-trigger';
 
-const DISPLAY_NAME = DROPDOWN_MENU_NAME;
-
 type DropdownMenuProps = PropsWithChildren<{
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?(open: boolean): void;
-  onOpen?(): void;
-  onClose?(): void;
 }>;
 
 export const DropdownMenu = (inProps: DropdownMenuProps) => {
@@ -24,8 +20,6 @@ export const DropdownMenu = (inProps: DropdownMenuProps) => {
     open: openProp,
     defaultOpen = false,
     onOpenChange,
-    onOpen,
-    onClose,
     children,
   } = inProps;
 
@@ -35,34 +29,30 @@ export const DropdownMenu = (inProps: DropdownMenuProps) => {
     onChange: onOpenChange,
   });
 
-  const context = useDropdownMenuContext();
-
   const triggerRef = useRef<HTMLElement>(null);
   const contentRef = useRef<HTMLElement>(null);
   const openTimeoutRef = useRef(0);
   const isKeyboardOpenRef = useRef(false);
 
-  const handleOpen = useCallbackRef(onOpen);
-  const handleClose = useCallbackRef(onClose);
+  const parentContext = useDropdownMenuContext();
+  const isNested = Boolean(parentContext);
+  const mergedOpen = isNested ? parentContext!.open && open : open;
 
   const handleOpenChange = useCallback(
     (open: boolean) => {
-      setOpen(open);
-
-      if (open) handleOpen();
-      else {
-        handleClose();
+      if (!open) {
         isKeyboardOpenRef.current = false;
         clearTimeout(openTimeoutRef.current);
       }
+      setOpen(open);
     },
-    [setOpen, handleOpen, handleClose]
+    [setOpen]
   );
 
   const handleCloseAll = useCallback(() => {
     handleOpenChange(false);
-    context?.onCloseAll();
-  }, [context, handleOpenChange]);
+    parentContext?.onCloseAll();
+  }, [parentContext, handleOpenChange]);
 
   return (
     <DropdownMenuContext
@@ -70,8 +60,8 @@ export const DropdownMenu = (inProps: DropdownMenuProps) => {
       contentRef={contentRef}
       openTimeoutRef={openTimeoutRef}
       isKeyboardOpenRef={isKeyboardOpenRef}
-      isNested={Boolean(context)}
-      open={open}
+      nested={isNested}
+      open={mergedOpen}
       onOpenChange={handleOpenChange}
       onCloseAll={handleCloseAll}
     >
@@ -82,15 +72,18 @@ export const DropdownMenu = (inProps: DropdownMenuProps) => {
   );
 };
 
-DropdownMenu.displayName = DISPLAY_NAME;
+DropdownMenu.displayName = DROPDOWN_MENU_NAME;
 DropdownMenu.Trigger = DropdownMenuTrigger;
 DropdownMenu.Content = DropdownMenuContent;
-DropdownMenu.Item = Menu.Item;
-DropdownMenu.Group = Menu.Group;
-DropdownMenu.Label = Menu.Label;
-DropdownMenu.Separator = Menu.Separator;
 
-DropdownMenu.Item.displayName = `${DISPLAY_NAME}.Item`;
-DropdownMenu.Group.displayName = `${DISPLAY_NAME}.Group`;
-DropdownMenu.Label.displayName = `${DISPLAY_NAME}.Label`;
-DropdownMenu.Separator.displayName = `${DISPLAY_NAME}.Separator`;
+DropdownMenu.Item = Menu.Item;
+DropdownMenu.Item.displayName = `${DROPDOWN_MENU_NAME}.Item`;
+
+DropdownMenu.Group = Menu.Group;
+DropdownMenu.Group.displayName = `${DROPDOWN_MENU_NAME}.Group`;
+
+DropdownMenu.Label = Menu.Label;
+DropdownMenu.Label.displayName = `${DROPDOWN_MENU_NAME}.Label`;
+
+DropdownMenu.Separator = Menu.Separator;
+DropdownMenu.Separator.displayName = `${DROPDOWN_MENU_NAME}.Separator`;

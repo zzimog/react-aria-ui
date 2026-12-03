@@ -1,4 +1,4 @@
-import { useCallback, useState, type PropsWithChildren } from 'react';
+import { useCallback, useId, useState, type PropsWithChildren } from 'react';
 import { DropdownMenu } from '@lib/components';
 import {
   MENUBAR_MENU_NAME,
@@ -7,37 +7,37 @@ import {
   useMenubarMenuContext,
 } from './menubar-scope';
 
-type MenubarMenuProps = PropsWithChildren;
+type MenubarMenuProps = PropsWithChildren<{
+  value?: string;
+}>;
 
 export const MenubarMenu = (inProps: MenubarMenuProps) => {
-  const [open, setOpen] = useState(false);
+  const { value: valueProp, ...props } = inProps;
+
+  const [nestedOpen, setNestedOpen] = useState(false);
 
   const context = useMenubarContext(MENUBAR_MENU_NAME);
-  const { isOpenRef } = context;
-
   const menuContext = useMenubarMenuContext();
   const isNested = Boolean(menuContext);
 
+  const autoValue = useId();
+  const value = valueProp || autoValue;
+  const open = isNested ? nestedOpen : context.value === value;
+
   const handleOpenChange = useCallback(
     (open: boolean) => {
-      isOpenRef.current = open;
-      setOpen(open);
+      if (isNested) setNestedOpen(open);
+      else {
+        if (open) context.onValueChange(value);
+        else context.onValueChange('');
+      }
     },
-    [isOpenRef]
+    [isNested, value, context]
   );
 
   return (
-    <MenubarMenuContext open={open} onOpenChange={handleOpenChange}>
-      <DropdownMenu
-        open={open}
-        onOpenChange={handleOpenChange}
-        {...inProps}
-        onClose={() => {
-          if (isNested) return;
-
-          console.log('menu close');
-        }}
-      />
+    <MenubarMenuContext value={value} onOpenChange={handleOpenChange}>
+      <DropdownMenu open={open} onOpenChange={handleOpenChange} {...props} />
     </MenubarMenuContext>
   );
 };

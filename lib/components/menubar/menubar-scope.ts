@@ -3,15 +3,17 @@ import { createCollection, createContext } from '@lib/utils';
 
 const MENUBAR_NAME = 'Menubar';
 const MENUBAR_MENU_NAME = `${MENUBAR_NAME}.Menu`;
-const MENUBAR_MENU_CONTENT_NAME = `${MENUBAR_NAME}.MenuContent`;
+const MENUBAR_CONTENT_NAME = `${MENUBAR_NAME}.Content`;
 
 /**
  * Context
  */
 type MenubarContextValue = {
-  isOpenRef: RefObject<boolean>;
+  isKeyboardFocusRef: RefObject<boolean>;
   value: string;
+  current: string;
   onValueChange(value: string): void;
+  onCurrentChange(current: string): void;
 };
 
 const [MenubarContext, useMenubarContext] =
@@ -21,6 +23,7 @@ const [MenubarContext, useMenubarContext] =
  * Collection
  */
 type MenubarItemData = {
+  value: string;
   disabled: boolean;
 };
 
@@ -31,7 +34,7 @@ const [useMenubarCollectionRoot, useMenubarCollection, MenubarCollectionItem] =
  * Menu context
  */
 type MenubarMenuContextValue = {
-  open: boolean;
+  value: string;
   onOpenChange(open: boolean): void;
 };
 
@@ -39,26 +42,26 @@ const [MenubarMenuContext, useMenubarMenuContext] =
   createContext<MenubarMenuContextValue>(MENUBAR_MENU_NAME);
 
 /**
- * Menu content context
+ * Content context
  */
-type MenubarMenuContentContextValue = {
+type MenubarContentContextValue = {
   _?: never;
 };
 
-const [MenubarMenuContentContext, useMenubarMenuContentContext] =
-  createContext<MenubarMenuContentContextValue>(MENUBAR_MENU_CONTENT_NAME);
+const [MenubarContentContext, useMenubarContentContext] =
+  createContext<MenubarContentContextValue>(MENUBAR_CONTENT_NAME);
 
 export {
   MENUBAR_NAME,
   MENUBAR_MENU_NAME,
-  MENUBAR_MENU_CONTENT_NAME,
+  MENUBAR_CONTENT_NAME,
   MenubarContext,
   MenubarCollectionItem,
   MenubarMenuContext,
-  MenubarMenuContentContext,
+  MenubarContentContext,
   useMenubarContext,
   useMenubarCollectionRoot,
   useMenubarCollection,
   useMenubarMenuContext,
-  useMenubarMenuContentContext,
+  useMenubarContentContext,
 };

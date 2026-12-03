@@ -11,9 +11,9 @@ type RovingGroupProps = ComponentPropsWithoutRef<typeof RovingGroup>;
 
 type MenuProps = NativeProps<'div'> & {
   orientation?: Orientation;
-  value?: string;
+  currentId?: string;
   disabled?: boolean;
-  onValueChange?(value: string): void;
+  onCurrentIdChange?(currentId: string): void;
   onItemSelect?(): void;
   onEntryFocus?: RovingGroupProps['onEntryFocus'];
 };
@@ -21,9 +21,9 @@ type MenuProps = NativeProps<'div'> & {
 export const Menu = (inProps: MenuProps) => {
   const {
     orientation = 'vertical',
-    value,
+    currentId,
     disabled = false,
-    onValueChange,
+    onCurrentIdChange,
     onItemSelect,
     onEntryFocus,
     ...props
@@ -40,9 +40,9 @@ export const Menu = (inProps: MenuProps) => {
       <RovingGroup
         asChild
         orientation={orientation}
-        currentId={value}
+        currentId={currentId}
         disabled={disabled}
-        onCurrentIdChange={onValueChange}
+        onCurrentIdChange={onCurrentIdChange}
         onEntryFocus={onEntryFocus}
       >
         <Native.div role="menu" {...props} />

@@ -22,7 +22,7 @@ export const RovingGroupItem = (inProps: RovingGroupItemProps) => {
     rovingId: rovingIdProp,
     active,
     disabled,
-    onMouseDown,
+    onPointerDown,
     onFocus,
     onKeyDown,
     ...props
@@ -91,7 +91,7 @@ export const RovingGroupItem = (inProps: RovingGroupItemProps) => {
       <Comp
         tabIndex={isDisabled ? -1 : tabIndex}
         {...props}
-        onMouseDown={composeHandlers(onMouseDown, (event) => {
+        onPointerDown={composeHandlers(onPointerDown, (event) => {
           if (isDisabled) event.preventDefault();
           else onCurrentIdChange(rovingId);
         })}

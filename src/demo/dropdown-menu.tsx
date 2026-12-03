@@ -1,13 +1,13 @@
 import { DropdownMenu } from '@lib';
 import { ChevronRight } from 'lucide-react';
-import { clsx } from '../../clsx';
-import { styled } from '../../utils';
+import { clsx } from '../clsx';
+import { styled } from '../utils';
 
 const Trigger = styled(DropdownMenu.Trigger)(clsx.trigger);
 const TriggerItem = styled(DropdownMenu.Trigger)(clsx.menu.item);
 const Content = styled(DropdownMenu.Content)(clsx.content);
-const Label = styled(DropdownMenu.Label)(clsx.menu.label);
 const Item = styled(DropdownMenu.Item)(clsx.menu.item);
+const Label = styled(DropdownMenu.Label)(clsx.menu.label);
 const Separator = styled(DropdownMenu.Separator)(clsx.menu.separator);
 
 export default () => (

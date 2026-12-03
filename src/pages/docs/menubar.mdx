@@ -1,0 +1,107 @@
+# Menubar
+
+Persistend menu that provides quick access to different actions, grouped in
+dropdown menus.
+
+<DemoBox>
+  <Menubar />
+</DemoBox>
+
+## Anathomy
+
+```tsx
+import { Menubar } from '@lib';
+
+export default () => (
+  <Menubar>
+    <Menubar.Menu>
+      <Menubar.Trigger />
+      <Menubar.Content>
+        <Menubar.Label />
+        <Menubar.Item />
+        <Menubar.Separator />
+
+        <Menubar.CheckboxItem />
+
+        <Menubar.RadioGroup>
+          <Menubar.RadioItem />
+        </Menubar.RadioGroup>
+
+        <Menubar.Group>
+          <Menubar.Item />
+        </Menubar.Group>
+
+        <Menubar.Menu>
+          <Menubar.Trigger />
+          <Menubar.Content>
+            <Menubar.Item />
+          </Menubar.Content>
+        </Menubar.Menu>
+      </Menubar.Content>
+    </Menubar.Menu>
+  </Menubar>
+);
+```
+
+## Elements
+
+### Root
+
+Provide the main component context.
+
+<PropsTable>
+  <Prop name="value" type="boolean" />
+  <Prop name="defaultValue" type="boolean" />
+  <Prop name="onValueChange" type="(boolean): void" />
+</PropsTable>
+
+### Menu
+
+Provide context for a single menu set.
+
+<PropsTable>
+  <Prop name="value" default={<i>auto generated</i>} />
+</PropsTable>
+
+### Trigger
+
+The button that toggles the dropdown menu. Renders a `button` element.
+
+<PropsTable slot />
+
+### Content
+
+Layer shown when the menu is open.
+
+<PropsTable slot>
+  <Prop name="align" type='"start" | "end"' />
+  <Prop name="loopFocus" type="boolean" />
+</PropsTable>
+
+### Item
+
+Renders a `button` element and inherits its props.
+
+<PropsTable slot>
+  <Prop name="onItemSelect" type='(ItemSelectEvent): void' />
+</PropsTable>
+
+### Group
+
+Used to group multiple `Item`s together.
+
+<PropsTable slot>
+  <Prop name="disabled" type='boolean' />
+</PropsTable>
+
+### Label
+
+An accessible element to render label. It is not focusable.
+
+<PropsTable slot />
+
+### Separator
+
+Visually separates items in a menu. Renders a `div` element.
+
+<PropsTable slot />

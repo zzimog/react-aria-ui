@@ -1,6 +1,6 @@
 import { Route, Routes } from 'react-router';
-import { components, DropdownMenu } from './docs';
-import { Test } from './test';
+import * as demo from './demo';
+import { docs, Home, Test } from './pages';
 import { MainMenu, Mdx } from './ui';
 
 const App = () => {
@@ -8,12 +8,16 @@ const App = () => {
     <main className="max-w-210 mx-auto px-8">
       <MainMenu />
       <Routes>
-        <Route index element={<h1>Home</h1>} />
+        <Route index element={<Home />} />
         <Route path="test" element={<Test />} />
-        <Route
-          path="dropdown-menu"
-          element={<Mdx file={DropdownMenu} components={components} />}
-        />
+
+        {docs.map((page, i) => (
+          <Route
+            key={`${i}-${page.alias}`}
+            path={page.alias}
+            element={<Mdx file={page.element} components={demo} />}
+          />
+        ))}
       </Routes>
     </main>
   );

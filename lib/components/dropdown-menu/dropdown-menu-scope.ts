@@ -8,7 +8,7 @@ type DropdownMenuContextValue = {
   contentRef: RefObject<HTMLElement | null>;
   openTimeoutRef: RefObject<number>;
   isKeyboardOpenRef: RefObject<boolean>;
-  isNested: boolean;
+  nested: boolean;
   open: boolean;
   onOpenChange(open: boolean): void;
   onCloseAll(): void;

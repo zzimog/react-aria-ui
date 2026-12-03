@@ -29,7 +29,7 @@ export const DropdownMenuContent = (inProps: DropdownMenuContentProps) => {
     triggerRef,
     contentRef,
     isKeyboardOpenRef,
-    isNested,
+    nested,
     open,
     onOpenChange,
     onCloseAll,
@@ -38,17 +38,17 @@ export const DropdownMenuContent = (inProps: DropdownMenuContentProps) => {
   return (
     <Popover.Content
       asChild
-      side={isNested ? 'right' : 'bottom'}
+      side={nested ? 'right' : 'bottom'}
       align={align}
-      gap={isNested ? -4 : 8}
+      gap={nested ? -4 : 8}
       contain={false}
       loopFocus={loopFocus}
       trapFocus={trapFocus && open}
       onMountFocus={(event) => {
-        const keyboardOpen = isKeyboardOpenRef.current;
-        if (isNested && !keyboardOpen) {
+        if (nested && !isKeyboardOpenRef.current) {
           event.preventDefault();
         }
+        isKeyboardOpenRef.current = false;
       }}
       onPointerDownOutside={(event) => {
         const { defaultEvent, branches } = event.detail;
@@ -60,9 +60,11 @@ export const DropdownMenuContent = (inProps: DropdownMenuContentProps) => {
         }
       }}
       onFocusOutside={(event) => {
-        const { defaultEvent } = event.detail;
+        const { defaultEvent, branches } = event.detail;
         const target = defaultEvent.target as HTMLElement;
-        if (!triggerRef.current?.contains(target)) {
+        if (!branches.some((b) => b.contains(target))) {
+          onCloseAll();
+        } else if (!triggerRef.current?.contains(target)) {
           onOpenChange(false);
         }
       }}
@@ -88,7 +90,7 @@ export const DropdownMenuContent = (inProps: DropdownMenuContentProps) => {
             event.preventDefault();
           }}
           onKeyDown={composeHandlers(onKeyDown, (event) => {
-            if (!isNested) return;
+            if (!nested) return;
             if (event.key === 'ArrowLeft') {
               onOpenChange(false);
               event.preventDefault();
