@@ -4,7 +4,6 @@ import {
   FocusTrap,
   Native,
   Popper,
-  Portal,
   Presence,
   type NativeProps,
 } from '@lib/components';
@@ -86,71 +85,69 @@ export const PopoverContent = (inProps: PopoverContentProps) => {
 
   return (
     <Presence asChild present={open}>
-      <Portal asChild>
-        <Popper.Content
+      <Popper.Content
+        asChild
+        side={side}
+        align={align}
+        gap={gap}
+        padding={padding}
+        contain={contain}
+      >
+        <DismissableLayer
           asChild
-          side={side}
-          align={align}
-          gap={gap}
-          padding={padding}
-          contain={contain}
+          onEscapeKeyDown={onEscapeKeyDown}
+          onPointerDownOutside={(event) => {
+            onPointerDownOutside?.(event);
+            if (event.defaultPrevented) return;
+
+            const { defaultEvent } = event.detail;
+            const { button, ctrlKey } = defaultEvent;
+            const ctrlLeft = button === 0 && ctrlKey;
+            rightClickOutRef.current = button === 2 || ctrlLeft;
+
+            const target = defaultEvent.target as HTMLElement;
+            if (triggerRef.current?.contains(target)) {
+              event.preventDefault();
+            }
+          }}
+          onFocusOutside={(event) => {
+            onFocusOutside?.(event);
+            if (event.defaultPrevented) return;
+
+            const { defaultEvent } = event.detail;
+            const target = defaultEvent.target as HTMLElement;
+            if (!triggerRef.current?.contains(target)) {
+              focusOutTargetRef.current = target;
+            }
+
+            event.preventDefault();
+          }}
+          onOutside={onOutside}
+          onDismiss={() => {
+            const type = `${DISPLAY_NAME}.onDismiss`;
+            const opts = { bubbles: false, cancelable: true };
+            const event = new CustomEvent(type, opts);
+
+            onDismiss?.(event);
+            if (!event.defaultPrevented) {
+              onOpenChange(false);
+            }
+          }}
         >
-          <DismissableLayer
+          <FocusTrap
             asChild
-            onEscapeKeyDown={onEscapeKeyDown}
-            onPointerDownOutside={(event) => {
-              onPointerDownOutside?.(event);
-              if (event.defaultPrevented) return;
-
-              const { defaultEvent } = event.detail;
-              const { button, ctrlKey } = defaultEvent;
-              const ctrlLeft = button === 0 && ctrlKey;
-              rightClickOutRef.current = button === 2 || ctrlLeft;
-
-              const target = defaultEvent.target as HTMLElement;
-              if (triggerRef.current?.contains(target)) {
-                event.preventDefault();
-              }
-            }}
-            onFocusOutside={(event) => {
-              onFocusOutside?.(event);
-              if (event.defaultPrevented) return;
-
-              const { defaultEvent } = event.detail;
-              const target = defaultEvent.target as HTMLElement;
-              if (!triggerRef.current?.contains(target)) {
-                focusOutTargetRef.current = target;
-              }
-
+            loop={loopFocus}
+            trap={trapFocus && open}
+            onMountFocus={onMountFocus}
+            onUnmountFocus={(event) => {
+              onUnmountFocus?.(event);
               event.preventDefault();
             }}
-            onOutside={onOutside}
-            onDismiss={() => {
-              const type = `${DISPLAY_NAME}.onDismiss`;
-              const opts = { bubbles: false, cancelable: true };
-              const event = new CustomEvent(type, opts);
-
-              onDismiss?.(event);
-              if (!event.defaultPrevented) {
-                onOpenChange(false);
-              }
-            }}
           >
-            <FocusTrap
-              asChild
-              loop={loopFocus}
-              trap={trapFocus && open}
-              onMountFocus={onMountFocus}
-              onUnmountFocus={(event) => {
-                onUnmountFocus?.(event);
-                event.preventDefault();
-              }}
-            >
-              <Native.div {...props} />
-            </FocusTrap>
-          </DismissableLayer>
-        </Popper.Content>
-      </Portal>
+            <Native.div {...props} />
+          </FocusTrap>
+        </DismissableLayer>
+      </Popper.Content>
     </Presence>
   );
 };

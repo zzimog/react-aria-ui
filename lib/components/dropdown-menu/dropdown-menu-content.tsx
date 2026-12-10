@@ -62,10 +62,11 @@ export const DropdownMenuContent = (inProps: DropdownMenuContentProps) => {
       onFocusOutside={(event) => {
         const { defaultEvent, branches } = event.detail;
         const target = defaultEvent.target as HTMLElement;
-        if (!branches.some((b) => b.contains(target))) {
-          onCloseAll();
-        } else if (!triggerRef.current?.contains(target)) {
+        if (!triggerRef.current?.contains(target)) {
           onOpenChange(false);
+          if (!branches.some((b) => b.contains(target))) {
+            onCloseAll();
+          }
         }
       }}
       onCloseFocus={(event) => {

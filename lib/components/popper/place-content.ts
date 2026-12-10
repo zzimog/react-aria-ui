@@ -1,4 +1,4 @@
-import { clamp } from '@lib/utils';
+import { clamp, match } from '@lib/utils';
 import type { Align, Side } from './popper-scope';
 
 /*
@@ -56,36 +56,48 @@ function getPosition(
     anchorSize: number,
     contentSize: number
   ) {
-    switch (align) {
-      case 'start':
-        return anchorStart;
-      case 'center':
-        return anchorStart + (anchorSize - contentSize) / 2;
-      case 'end':
-        return anchorStart + anchorSize - contentSize;
-    }
+    return match(align, {
+      start: anchorStart,
+      center: anchorStart + (anchorSize - contentSize) / 2,
+      end: anchorStart + anchorSize - contentSize,
+    });
   }
 
-  switch (side) {
-    case 'top':
-      return {
-        top: anchor.top - content.height - gap,
-        left: otherAxis(anchor.left, anchor.width, content.width),
-      };
-    case 'bottom':
-      return {
-        top: anchor.bottom + gap,
-        left: otherAxis(anchor.left, anchor.width, content.width),
-      };
-    case 'left':
-      return {
-        top: otherAxis(anchor.top, anchor.height, content.height),
-        left: anchor.left - content.width - gap,
-      };
-    case 'right':
-      return {
-        top: otherAxis(anchor.top, anchor.height, content.height),
-        left: anchor.right + gap,
-      };
-  }
+  return match(side, {
+    top: {
+      top: anchor.top - content.height - gap,
+      left: otherAxis(anchor.left, anchor.width, content.width),
+    },
+    bottom: {
+      top: anchor.bottom + gap,
+      left: otherAxis(anchor.left, anchor.width, content.width),
+    },
+    left: {
+      top: otherAxis(anchor.top, anchor.height, content.height),
+      left: anchor.left - content.width - gap,
+    },
+    right: {
+      top: otherAxis(anchor.top, anchor.height, content.height),
+      left: anchor.right + gap,
+    },
+  });
 }
+
+/*
+function getContainingRect(element: HTMLElement) {
+  const { innerWidth, innerHeight } = window;
+  const windowRect = new DOMRect(0, 0, innerWidth, innerHeight);
+  let block: HTMLElement | null;
+
+  do {
+    block = element.parentElement;
+  } while (block);
+
+  return block ? block.getBoundingClientRect() : windowRect;
+}
+
+function isContainingBlock(element: HTMLElement) {
+  const style = getComputedStyle(element);
+  return style.position === 'fixed';
+}
+*/
