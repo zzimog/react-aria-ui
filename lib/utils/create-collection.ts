@@ -13,12 +13,12 @@ import { useCallbackRef, useMergedRef } from '@lib/hooks';
 import { createContext } from './create-context';
 import { shallowEqual } from './shallow-equal';
 
-type CollectionItemsData<T extends object> = ({
+type CollectionItemData<T extends object> = {
   element: HTMLElement;
-} & T)[];
+} & T;
 
 type ContextValue<T extends object> = {
-  getItems(): CollectionItemsData<T>;
+  getItems(): CollectionItemData<T>[];
   onItemAdd(item: HTMLElement, data: T): void;
   onItemRemove(item: HTMLElement): void;
 };
@@ -34,11 +34,11 @@ type CollectionItemProps<T extends object> = PropsWithChildren<
 
 type CollectionRootHook<T extends object> = () => readonly [
   FC<CollectionRootProps>,
-  () => CollectionItemsData<T>,
+  () => CollectionItemData<T>[],
 ];
 
 type CollectionGetItemsHook<T extends object> =
-  () => () => CollectionItemsData<T>;
+  () => () => CollectionItemData<T>[];
 
 type CollectionItem<T extends object> = FC<CollectionItemProps<T>>;
 
@@ -58,11 +58,11 @@ export function createCollection<T extends object>(
 
   function useCollectionRoot(): readonly [
     FC<PropsWithChildren>,
-    () => CollectionItemsData<T>,
+    () => CollectionItemData<T>[],
   ] {
     const [collectionRoot] = useState(() => {
       const items = new Map<HTMLElement, T>();
-      let sorted: CollectionItemsData<T> | null = null;
+      let sorted: CollectionItemData<T>[] | null = null;
 
       const context = {
         getItems() {

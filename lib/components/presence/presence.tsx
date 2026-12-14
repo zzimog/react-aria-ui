@@ -114,8 +114,9 @@ export const Presence = (inProps: PresenceProps) => {
   return shouldRender ? (
     <Native.div
       ref={mergedRef}
-      hidden={!isPresent}
+      aria-hidden={present ? undefined : true}
       data-open={present}
+      hidden={!isPresent}
       {...props}
     >
       {children}

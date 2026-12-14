@@ -41,9 +41,7 @@ export const Menubar = (inProps: MenubarProps) => {
     <MenubarContext
       isKeyboardFocusRef={isKeyboardFocusRef}
       value={value}
-      current={current}
       onValueChange={setValue}
-      onCurrentChange={setCurrent}
     >
       <MenubarCollection>
         <RovingGroup

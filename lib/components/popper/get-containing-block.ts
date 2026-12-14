@@ -1,18 +1,16 @@
-/**
- * @todo Typize and refactor all of this AI generated mess.
- */
-
-const CB_PROPS = new Set([
+const CB_PROPS = [
+  'backdrop-filter',
+  'filter',
+  'perspective',
+  'rotate',
+  'scale',
   'transform',
   'translate',
-  'scale',
-  'rotate',
-  'perspective',
-  'filter',
-  'backdrop-filter',
-]);
+];
 
-function createsContainingBlock(style, isFixed) {
+function isContainingBlock(element: HTMLElement, isFixed: boolean) {
+  const style = getComputedStyle(element);
+
   for (const prop of CB_PROPS) {
     const val = style.getPropertyValue(prop);
     if (val && val !== 'none') return true;
@@ -44,14 +42,16 @@ function createsContainingBlock(style, isFixed) {
     }
   }
 
-  // In Firefox/Chromium, `container-type` (size / inline-size) crea un layout containment
+  // In Firefox/Chromium, `container-type` (size / inline-size) creates
+  // a layout containment.
   const containerType = style.getPropertyValue('container-type');
   if (containerType && containerType !== 'normal') {
     return true;
   }
 
-  // Per `position: absolute`, anche `position !== 'static'` crea un containing block.
-  // Per `position: fixed`, il `position` dell'antenato da solo NON basta.
+  // For `position: absolute`, also `position !== 'static'` creates a
+  // containing block.
+  // For `position: fixed`, the ancestor's `position` is NOT enough.
   if (!isFixed && style.position !== 'static') {
     return true;
   }
@@ -59,24 +59,13 @@ function createsContainingBlock(style, isFixed) {
   return false;
 }
 
-/**
- * Restituisce l'elemento che fa da containing block effettivo per `el`
- * (quando `el` ha `position: fixed` o `position: absolute`),
- * oppure `null` se il containing block è il viewport / initial containing block.
- */
-export function getContainingBlock(el) {
-  const elPosition = getComputedStyle(el).position;
-  const isFixed = elPosition === 'fixed';
+export function getContainingBlock(element: HTMLElement) {
+  const position = getComputedStyle(element).position;
+  const isFixed = position === 'fixed';
 
-  let parent = el.parentElement;
-
+  let parent = element.parentElement;
   while (parent && parent !== document.documentElement) {
-    const style = getComputedStyle(parent);
-
-    // Nota: un antenato con `position: fixed` NON crea un containing block per
-    // un discendente `position: fixed` a meno che non abbia una proprietà tra
-    // quelle controllate sopra (transform, filter, contain, ecc.).
-    if (createsContainingBlock(style, isFixed)) {
+    if (isContainingBlock(parent, isFixed)) {
       return parent;
     }
 

@@ -48,7 +48,6 @@ export const DropdownMenuContent = (inProps: DropdownMenuContentProps) => {
         if (nested && !isKeyboardOpenRef.current) {
           event.preventDefault();
         }
-        isKeyboardOpenRef.current = false;
       }}
       onPointerDownOutside={(event) => {
         const { defaultEvent, branches } = event.detail;
