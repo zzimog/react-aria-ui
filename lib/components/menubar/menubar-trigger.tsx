@@ -13,7 +13,7 @@ type DropdownMenuTriggerProps = NativeProps<typeof DropdownMenu.Trigger>;
 type MenubarTriggerProps = DropdownMenuTriggerProps;
 
 export const MenubarTrigger = (inProps: MenubarTriggerProps) => {
-  const { onPointerEnter, onPointerOver, onFocus, ...props } = inProps;
+  const { onPointerEnter, onPointerOver, ...props } = inProps;
 
   const context = useMenubarContext(DISPLAY_NAME);
   const menuContext = useMenubarMenuContext(DISPLAY_NAME);
@@ -43,16 +43,6 @@ export const MenubarTrigger = (inProps: MenubarTriggerProps) => {
           onPointerOver={(event) => {
             onPointerOver?.(event);
             event.preventDefault();
-          }}
-          onFocus={(event) => {
-            onFocus?.(event);
-            if (event.defaultPrevented) return;
-
-            const { isKeyboardFocusRef } = context;
-            if (isKeyboardFocusRef.current) {
-              isKeyboardFocusRef.current = false;
-              menuContext.onOpenChange(true);
-            }
           }}
         />
       </RovingGroup.Item>

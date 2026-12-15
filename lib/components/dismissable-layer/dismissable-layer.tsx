@@ -18,15 +18,17 @@ const [DismissableLayerBranch, useDismissableLayerBranch] =
 
 type OutsideEvent<T> = CustomEvent<{
   defaultEvent: T;
-  branches: HTMLElement[];
+  branches: Set<HTMLElement>;
 }>;
+
+type DismissEvent = KeyboardEvent | OutsideEvent<PointerEvent | FocusEvent>;
 
 type DismissableLayerProps = NativeProps<'div'> & {
   onEscapeKeyDown?(event: KeyboardEvent): void;
   onPointerDownOutside?(event: OutsideEvent<PointerEvent>): void;
   onFocusOutside?(event: OutsideEvent<FocusEvent>): void;
   onOutside?(event: OutsideEvent<PointerEvent | FocusEvent>): void;
-  onDismiss?(): void;
+  onDismiss?(event: DismissEvent): void;
 };
 
 export const DismissableLayer = (inProps: DismissableLayerProps) => {
@@ -66,7 +68,7 @@ export const DismissableLayer = (inProps: DismissableLayerProps) => {
 
       onEscapeKeyDown?.(event);
       if (!event.defaultPrevented && onDismiss) {
-        onDismiss();
+        onDismiss(event);
       }
     },
     [layerId, onEscapeKeyDown, onDismiss]
@@ -94,7 +96,7 @@ export const DismissableLayer = (inProps: DismissableLayerProps) => {
           onPointerDownOutside?.(customEvent);
           onOutside?.(customEvent);
           if (!customEvent.defaultPrevented && onDismiss) {
-            onDismiss();
+            onDismiss(customEvent);
           }
         }
       }
@@ -112,20 +114,20 @@ export const DismissableLayer = (inProps: DismissableLayerProps) => {
       const target = event.target as HTMLElement | null;
       const focusInside = isFocusInsideReactTreeRef.current;
       if (node && !node.contains(target) && !focusInside) {
-        const type = `${DISPLAY_NAME}.outsideFocusIn`;
+        const type = `${DISPLAY_NAME}.onOutsideFocusIn`;
         const customEvent = new CustomEvent(type, {
           cancelable: true,
           bubbles: false,
           detail: {
             defaultEvent: event,
-            branches: Array.from(branchesRef.current),
+            branches: branchesRef.current,
           },
         });
 
         onFocusOutside?.(customEvent);
         onOutside?.(customEvent);
         if (!customEvent.defaultPrevented && onDismiss) {
-          onDismiss();
+          onDismiss(customEvent);
         }
       }
     }

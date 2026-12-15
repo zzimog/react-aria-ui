@@ -1,5 +1,7 @@
+// ref: https://github.com/radix-ui/primitives/blob/main/packages/react/presence/src/presence.tsx
 import {
   useCallback,
+  useEffect,
   useLayoutEffect,
   useRef,
   useState,
@@ -25,16 +27,19 @@ export const Presence = (inProps: PresenceProps) => {
 
   const stylesRef = useRef<CSSStyleDeclaration>(null);
   const prevPresentRef = useRef(present);
-  const lastAnimationRef = useRef('none');
+  const prevAnimationRef = useRef('none');
+  const currentAnimationRef = useRef<string>(undefined);
 
   const isPresent = ['mounted', 'unmounting'].includes(state);
-  const shouldRender = isPresent || forceMount;
+  const shouldRender = forceMount || isPresent;
 
   const mergedRef = useMergedRef(
     ref,
     useCallback((node: HTMLElement) => {
       if (node) {
-        stylesRef.current = getComputedStyle(node);
+        const styles = getComputedStyle(node);
+        stylesRef.current = styles;
+        currentAnimationRef.current = styles.animationName || 'none';
       } else {
         stylesRef.current = null;
       }
@@ -42,14 +47,26 @@ export const Presence = (inProps: PresenceProps) => {
     }, [])
   );
 
+  useEffect(() => {
+    if (state === 'mounted') {
+      const styles = stylesRef.current;
+      const animationName = styles?.animationName || 'none';
+      prevAnimationRef.current = currentAnimationRef.current || animationName;
+      currentAnimationRef.current = undefined;
+    } else {
+      prevAnimationRef.current = 'none';
+    }
+  }, [state]);
+
   useLayoutEffect(() => {
     const wasPresent = prevPresentRef.current;
     if (present !== wasPresent) {
       const styles = stylesRef.current;
+      const prevAnimation = prevAnimationRef.current;
       const currentAnimation = styles?.animationName || 'none';
-      const prevAnimation = lastAnimationRef.current;
 
       if (present) {
+        currentAnimationRef.current = currentAnimation;
         emitEvent('MOUNT');
       } else if (prevAnimation === 'none' || styles?.display === 'none') {
         emitEvent('UNMOUNT');
@@ -94,7 +111,7 @@ export const Presence = (inProps: PresenceProps) => {
       const handleAnimationStart = (event: AnimationEvent) => {
         if (event.target === node) {
           const animationName = stylesRef.current?.animationName || 'none';
-          lastAnimationRef.current = animationName;
+          prevAnimationRef.current = animationName;
         }
       };
 

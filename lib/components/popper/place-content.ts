@@ -1,4 +1,5 @@
 import { clamp, match } from '@lib/utils';
+import { getContainingBlock } from './get-containing-block';
 import type { Align, Side } from './popper-scope';
 
 /*
@@ -11,8 +12,8 @@ const sides: Record<Side, Side> = {
 */
 
 type PlaceContentOptions = {
+  content: HTMLElement;
   anchor: DOMRect;
-  content: DOMRect;
   side: Side;
   align: Align;
   gap: number;
@@ -21,20 +22,27 @@ type PlaceContentOptions = {
 };
 
 export function placeContent({
-  anchor,
   content,
+  anchor,
   side,
   align,
   gap,
   padding,
   contain,
 }: PlaceContentOptions) {
-  const { top, left } = getPosition(anchor, content, side, align, gap);
+  const contentRect = content.getBoundingClientRect();
+  const pos = getPosition(contentRect, anchor, side, align, gap);
+
+  const cb = getContainingBlock(content);
+  const cbRect = cb?.getBoundingClientRect() || new DOMRect();
+
+  const top = pos.top - cbRect.top;
+  const left = pos.left - cbRect.left;
 
   if (contain) {
     const { innerWidth, innerHeight } = window;
-    const maxTop = innerHeight - content.height - padding;
-    const maxLeft = innerWidth - content.width - padding;
+    const maxTop = innerHeight - contentRect.height - padding;
+    const maxLeft = innerWidth - contentRect.width - padding;
     return {
       top: clamp(top, padding, maxTop),
       left: clamp(left, padding, maxLeft),
@@ -45,8 +53,8 @@ export function placeContent({
 }
 
 function getPosition(
-  anchor: DOMRect,
   content: DOMRect,
+  anchor: DOMRect,
   side: Side,
   align: Align,
   gap = 0
@@ -82,22 +90,3 @@ function getPosition(
     },
   });
 }
-
-/*
-function getContainingRect(element: HTMLElement) {
-  const { innerWidth, innerHeight } = window;
-  const windowRect = new DOMRect(0, 0, innerWidth, innerHeight);
-  let block: HTMLElement | null;
-
-  do {
-    block = element.parentElement;
-  } while (block);
-
-  return block ? block.getBoundingClientRect() : windowRect;
-}
-
-function isContainingBlock(element: HTMLElement) {
-  const style = getComputedStyle(element);
-  return style.position === 'fixed';
-}
-*/

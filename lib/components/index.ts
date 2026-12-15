@@ -25,3 +25,4 @@ export * from './roving-group';
 // Composed
 export * from './dropdown-menu';
 export * from './menubar';
+export * from './navigation-menu';

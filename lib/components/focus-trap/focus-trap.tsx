@@ -128,12 +128,13 @@ export const FocusTrap = (inProps: FocusTrapProps) => {
       if (!eventPrevented(node, MOUNT_EVENT, handleMountFocus)) {
         const elements = getFocusableElements(node);
         const candidates = elements.filter((e) => e.tagName !== 'A');
-
         focusFirst(candidates, { select: true });
-        shouldRestoreFocus = true;
-
         if (document.activeElement === prevActiveElement) {
           focus(node);
+        }
+
+        if (document.activeElement !== prevActiveElement) {
+          shouldRestoreFocus = true;
         }
       }
     }

@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { Menu, RovingGroup, type NativeProps } from '@lib/components';
 import { useControllableState } from '@lib/hooks';
 import { clamp } from '@lib/utils';
@@ -35,14 +35,9 @@ export const Menubar = (inProps: MenubarProps) => {
 
   const [current, setCurrent] = useState('');
   const [MenubarCollection, getItems] = useMenubarCollectionRoot();
-  const isKeyboardFocusRef = useRef(false);
 
   return (
-    <MenubarContext
-      isKeyboardFocusRef={isKeyboardFocusRef}
-      value={value}
-      onValueChange={setValue}
-    >
+    <MenubarContext value={value} onValueChange={setValue}>
       <MenubarCollection>
         <RovingGroup
           role="menubar"

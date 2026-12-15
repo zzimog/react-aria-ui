@@ -26,11 +26,13 @@ export const MenubarMenu = (inProps: MenubarMenuProps) => {
 
   const handleOpenChange = useCallback(
     (open: boolean) => {
-      if (isNested) setNestedOpen(open);
-      else {
-        if (open) context.onValueChange(value);
-        else context.onValueChange('');
+      if (isNested) {
+        setNestedOpen(open);
+        return;
       }
+
+      if (open) context.onValueChange(value);
+      else if (context.value === value) context.onValueChange('');
     },
     [isNested, value, context]
   );

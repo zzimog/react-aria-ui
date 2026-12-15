@@ -1,4 +1,4 @@
-import type { Dispatch, RefObject, SetStateAction } from 'react';
+import type { Dispatch, SetStateAction } from 'react';
 import { createCollection, createContext } from '@lib/utils';
 
 const MENUBAR_NAME = 'Menubar';
@@ -9,7 +9,6 @@ const MENUBAR_CONTENT_NAME = `${MENUBAR_NAME}.Content`;
  * Context
  */
 type MenubarContextValue = {
-  isKeyboardFocusRef: RefObject<boolean>;
   value: string;
   onValueChange: Dispatch<SetStateAction<string>>;
 };

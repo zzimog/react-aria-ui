@@ -46,13 +46,12 @@ export const PopperContent = (inProps: PopperContentProps) => {
     (function loop() {
       const node = nodeRef.current;
       if (node && anchor) {
-        const nodeRect = node.getBoundingClientRect();
         const anchorRect = anchor.getBoundingClientRect();
         const prevAnchorRect = prevAnchorRectRef.current;
         if (!prevAnchorRect || !rectEqual(prevAnchorRect, anchorRect)) {
           const { top, left } = placeContent({
+            content: node,
             anchor: anchorRect,
-            content: nodeRect,
             side,
             align,
             gap,
@@ -64,11 +63,12 @@ export const PopperContent = (inProps: PopperContentProps) => {
           const availableWidth = Math.round(innerWidth - left - padding);
           const availableHeight = Math.round(innerHeight - top - padding);
 
-          node.style.translate = `${Math.round(left)}px ${Math.round(top)}px`;
-          node.style.setProperty('--anchor-width', `${anchorRect.width}px`);
-          node.style.setProperty('--anchor-height', `${anchorRect.height}px`);
-          node.style.setProperty('--available-width', `${availableWidth}px`);
-          node.style.setProperty('--available-height', `${availableHeight}px`);
+          const styles = node.style;
+          styles.translate = `${Math.round(left)}px ${Math.round(top)}px`;
+          styles.setProperty('--anchor-width', `${anchorRect.width}px`);
+          styles.setProperty('--anchor-height', `${anchorRect.height}px`);
+          styles.setProperty('--available-width', `${availableWidth}px`);
+          styles.setProperty('--available-height', `${availableHeight}px`);
 
           setIsPlaced(true);
         }
@@ -95,8 +95,9 @@ export const PopperContent = (inProps: PopperContentProps) => {
         position: 'fixed',
         top: 0,
         left: 0,
-        pointerEvents: isPlaced ? undefined : 'none',
         ...style,
+        opacity: isPlaced ? style?.opacity : 0,
+        pointerEvents: isPlaced ? style?.pointerEvents : 'none',
       }}
     />
   );

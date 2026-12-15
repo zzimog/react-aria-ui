@@ -1,8 +1,7 @@
 import {
   createElement,
-  useCallback,
+  useEffect,
   useMemo,
-  useRef,
   useState,
   type FC,
   type PropsWithChildren,
@@ -119,24 +118,25 @@ export function createCollection<T extends object>(
    */
   const CollectionItem = (inProps: CollectionItemProps<T>) => {
     const { ref: refProp, children, ...props } = inProps;
+    const itemProps = props as T;
+
+    const [node, setNode] = useState<HTMLElement | null>(null);
+    const [itemData, setItemData] = useState<T>(itemProps);
     const collection = useCollectionContext(ITEM_NAME);
 
-    const itemDataRef = useRef(props);
-    if (!shallowEqual(itemDataRef.current, props)) {
-      itemDataRef.current = props;
+    if (!shallowEqual(itemData, itemProps)) {
+      setItemData(itemProps);
     }
 
-    const ref = useCallback(
-      (node: HTMLElement) => {
-        const itemData = itemDataRef.current as T;
+    useEffect(() => {
+      if (node) {
         collection.onItemAdd(node, itemData);
         return () => collection.onItemRemove(node);
-      },
-      [collection]
-    );
+      }
+    }, [node, collection, itemData]);
 
     return createElement(Native.div, {
-      ref: useMergedRef(refProp, ref),
+      ref: useMergedRef(refProp, setNode),
       asChild: true,
       children,
     });

@@ -8,8 +8,10 @@ const POPOVER_NAME = 'Popover';
  */
 type PopoverContextValue = {
   triggerRef: RefObject<HTMLElement | null>;
+  contentId: string;
   open: boolean;
   onOpenChange(open: boolean): void;
+  onOpenToggle(): void;
 };
 
 const [PopoverContext, usePopoverContext] =

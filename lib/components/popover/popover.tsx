@@ -1,4 +1,4 @@
-import { useRef, type PropsWithChildren } from 'react';
+import { useCallback, useId, useRef, type PropsWithChildren } from 'react';
 import { Popper } from '@lib/components';
 import { useControllableState } from '@lib/hooks';
 import { PopoverContent } from './popover-content';
@@ -28,7 +28,13 @@ export const Popover = (inProps: PopoverProps) => {
   });
 
   return (
-    <PopoverContext triggerRef={triggerRef} open={open} onOpenChange={setOpen}>
+    <PopoverContext
+      triggerRef={triggerRef}
+      contentId={useId()}
+      open={open}
+      onOpenChange={setOpen}
+      onOpenToggle={useCallback(() => setOpen((p) => !p), [setOpen])}
+    >
       <Popper>{children}</Popper>
     </PopoverContext>
   );
