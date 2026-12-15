@@ -9,12 +9,18 @@ import {
 type MenubarContentProps = NativeProps<'div'>;
 
 export const MenubarContent = (props: MenubarContentProps) => {
-  useMenubarContext(MENUBAR_CONTENT_NAME);
+  const { value } = useMenubarContext(MENUBAR_CONTENT_NAME);
   useMenubarMenuContext(MENUBAR_CONTENT_NAME);
 
   return (
     <MenubarContentContext>
-      <DropdownMenu.Content {...props} />
+      <DropdownMenu.Content
+        {...props}
+        onCloseFocus={(event) => {
+          if (!value) return;
+          event.preventDefault();
+        }}
+      />
     </MenubarContentContext>
   );
 };

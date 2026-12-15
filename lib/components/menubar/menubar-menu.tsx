@@ -26,8 +26,6 @@ export const MenubarMenu = (inProps: MenubarMenuProps) => {
 
   const handleOpenChange = useCallback(
     (open: boolean) => {
-      console.log(value, 'open:', open, 'value:', context.value);
-
       if (isNested) setNestedOpen(open);
       else {
         if (open) context.onValueChange(value);
@@ -39,7 +37,7 @@ export const MenubarMenu = (inProps: MenubarMenuProps) => {
 
   return (
     <MenubarMenuContext value={value} onOpenChange={handleOpenChange}>
-      <DropdownMenu open={open} onOpenChange={handleOpenChange} {...props} />
+      <DropdownMenu open={open} {...props} onOpenChange={handleOpenChange} />
     </MenubarMenuContext>
   );
 };

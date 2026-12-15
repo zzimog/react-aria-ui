@@ -12,6 +12,7 @@ type DropdownMenuContentProps = NativeProps<'div'> & {
   align?: 'start' | 'end';
   loopFocus?: boolean;
   trapFocus?: boolean;
+  onCloseFocus?(event: Event): void;
 };
 
 export const DropdownMenuContent = (inProps: DropdownMenuContentProps) => {
@@ -20,6 +21,7 @@ export const DropdownMenuContent = (inProps: DropdownMenuContentProps) => {
     align = 'start',
     loopFocus = true,
     trapFocus = true,
+    onCloseFocus,
     onPointerDown,
     onKeyDown,
     ...props
@@ -68,10 +70,10 @@ export const DropdownMenuContent = (inProps: DropdownMenuContentProps) => {
           }
         }
       }}
-      onCloseFocus={(event) => {
+      onCloseFocus={composeHandlers(onCloseFocus, (event) => {
         if (!event.target) return;
         event.preventDefault();
-      }}
+      })}
     >
       <Menu
         asChild

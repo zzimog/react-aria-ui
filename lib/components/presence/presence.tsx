@@ -32,25 +32,30 @@ export const Presence = (inProps: PresenceProps) => {
 
   const mergedRef = useMergedRef(
     ref,
-    setNode,
     useCallback((node: HTMLElement) => {
-      if (!node) return;
-      stylesRef.current = getComputedStyle(node);
+      if (node) {
+        stylesRef.current = getComputedStyle(node);
+      } else {
+        stylesRef.current = null;
+      }
+      setNode(node);
     }, [])
   );
 
   useLayoutEffect(() => {
     const wasPresent = prevPresentRef.current;
     if (present !== wasPresent) {
+      const styles = stylesRef.current;
+      const currentAnimation = styles?.animationName || 'none';
+      const prevAnimation = lastAnimationRef.current;
+
       if (present) {
         emitEvent('MOUNT');
+      } else if (prevAnimation === 'none' || styles?.display === 'none') {
+        emitEvent('UNMOUNT');
       } else {
-        const styles = stylesRef.current;
-        const animation = styles?.animationName || 'none';
-        const isVisible = styles?.display !== 'none';
-        const hasAnimation = animation !== 'none';
-
-        if (isVisible && hasAnimation) {
+        const isAnimating = currentAnimation !== prevAnimation;
+        if (wasPresent && isAnimating) {
           emitEvent('WAIT_ANIMATION');
         } else {
           emitEvent('UNMOUNT');
@@ -62,45 +67,49 @@ export const Presence = (inProps: PresenceProps) => {
   }, [present, emitEvent]);
 
   useLayoutEffect(() => {
-    if (!node) return;
-    let timeoutId: number;
+    if (node) {
+      let timeoutId: number;
 
-    const handleAnimationEnd = (event: AnimationEvent) => {
-      const styles = stylesRef.current;
-      const endedAnimation = CSS.escape(event.animationName);
-      const isCurrentAnimation = styles?.animationName.includes(endedAnimation);
-      if (event.target === node && isCurrentAnimation) {
-        emitEvent('ANIMATION_END');
-
-        if (!prevPresentRef.current) {
-          const originalFillMode = node.style.animationFillMode;
-          node.style.animationFillMode = 'forwards';
-          timeoutId = setTimeout(() => {
-            if (node.style.animationFillMode === 'forwards') {
-              node.style.animationFillMode = originalFillMode;
-            }
-          });
-        }
-      }
-    };
-
-    const handleAnimationStart = (event: AnimationEvent) => {
-      if (event.target === node) {
+      const handleAnimationEnd = (event: AnimationEvent) => {
         const styles = stylesRef.current;
-        const animationName = styles?.animationName ?? event.animationName;
-        lastAnimationRef.current = animationName;
-      }
-    };
+        const currentAnimation = styles?.animationName || 'none';
+        const endedAnimation = CSS.escape(event.animationName);
+        const isCurrentAnimation = currentAnimation.includes(endedAnimation);
 
-    node.addEventListener('animationstart', handleAnimationStart);
-    node.addEventListener('animationcancel', handleAnimationEnd);
-    node.addEventListener('animationend', handleAnimationEnd);
-    return () => {
-      clearTimeout(timeoutId);
-      node.removeEventListener('animationstart', handleAnimationStart);
-      node.removeEventListener('animationcancel', handleAnimationEnd);
-      node.removeEventListener('animationend', handleAnimationEnd);
-    };
+        if (event.target === node && isCurrentAnimation) {
+          emitEvent('ANIMATION_END');
+
+          if (!prevPresentRef.current) {
+            const originalFillMode = node.style.animationFillMode;
+            node.style.animationFillMode = 'forwards';
+            timeoutId = setTimeout(() => {
+              if (node.style.animationFillMode === 'forwards') {
+                node.style.animationFillMode = originalFillMode;
+              }
+            });
+          }
+        }
+      };
+
+      const handleAnimationStart = (event: AnimationEvent) => {
+        if (event.target === node) {
+          const animationName = stylesRef.current?.animationName || 'none';
+          lastAnimationRef.current = animationName;
+        }
+      };
+
+      node.addEventListener('animationstart', handleAnimationStart);
+      node.addEventListener('animationcancel', handleAnimationEnd);
+      node.addEventListener('animationend', handleAnimationEnd);
+      return () => {
+        clearTimeout(timeoutId);
+        node.removeEventListener('animationstart', handleAnimationStart);
+        node.removeEventListener('animationcancel', handleAnimationEnd);
+        node.removeEventListener('animationend', handleAnimationEnd);
+      };
+    } else {
+      emitEvent('UNMOUNT');
+    }
   }, [node, emitEvent]);
 
   if (typeof children === 'function') {
@@ -114,7 +123,6 @@ export const Presence = (inProps: PresenceProps) => {
   return shouldRender ? (
     <Native.div
       ref={mergedRef}
-      aria-hidden={present ? undefined : true}
       data-open={present}
       hidden={!isPresent}
       {...props}

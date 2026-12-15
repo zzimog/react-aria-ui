@@ -63,7 +63,7 @@ export const PopoverContent = (inProps: PopoverContentProps) => {
     const trigger = triggerRef.current;
     const wasOpen = prevOpenRef.current === true;
     if (trigger && wasOpen && !open) {
-      const type = `${DISPLAY_NAME}.closeFocus`;
+      const type = `${DISPLAY_NAME}.onCloseFocus`;
       const options = { bubbles: false, cancelable: true };
       const event = new CustomEvent(type, options);
 
